@@ -44,12 +44,12 @@ Puis ouvrir http://localhost:8000.
 ```bash
 bash tests/test_crud.sh
 ```
-Le script lance le serveur PHP intégré sur le port 8765, envoie les formulaires avec `curl`
-et vérifie le résultat en base : création, validation, doublons, XSS, modification,
-suppression. Il crée des étudiants de test puis les supprime.
+Le script crée une base de test séparée (`smart_university_test`), lance le serveur
+PHP intégré sur le port 8765 avec cette base, envoie les formulaires avec `curl` et vérifie
+le résultat : création, validation, doublons, XSS, recherche, modification, suppression.
+La base de test est supprimée à la fin : la vraie base et ses données ne sont jamais touchées.
 
-Il refuse de tourner si la table `etudiants` n'est pas vide, pour ne jamais toucher
-à de vraies données. Code de sortie : 0 si tout passe, 1 sinon.
+Code de sortie : 0 si tout passe, 1 sinon.
 
 ## Structure
 
@@ -57,9 +57,9 @@ Il refuse de tourner si la table `etudiants` n'est pas vide, pour ne jamais touc
 |---|---|
 | `schema.sql` | Création de la table `etudiants` |
 | `.env.example` | Modèle de configuration (à copier en `.env`) |
-| `db.php` | Connexion PDO, identifiants lus dans `.env` |
+| `db.php` | Connexion PDO, identifiants lus dans `.env` (`DB_NAME` peut être remplacé par une variable d'environnement) |
 | `validation.php` | Lecture et validation des champs, messages de doublons |
-| `index.php` | **R** : liste des étudiants, liens Modifier / Supprimer |
+| `index.php` | **R** : liste des étudiants, recherche par nom, liens Modifier / Supprimer |
 | `create.php` | **C** : ajout d'un étudiant |
 | `edit.php` | **U** : modification d'un étudiant |
 | `delete.php` | **D** : suppression (POST uniquement) |
@@ -76,6 +76,8 @@ Il refuse de tourner si la table `etudiants` n'est pas vide, pour ne jamais touc
 - **Validation côté serveur** : les attributs HTML (`required`, `maxlength`…) se contournent,
   seul le contrôle en PHP compte. Les doublons sont détectés par les contraintes `UNIQUE`
   de PostgreSQL (code d'erreur `23505`).
+- **Recherche en GET avec `ILIKE`** : la recherche est dans l'URL ; requête préparée et jokers
+  `%` et `_` échappés (`addcslashes`).
 - **Suppression en POST** : une simple URL en GET ne doit jamais pouvoir supprimer une donnée.
 - **Configuration hors du code** : identifiants dans `.env`, non commité.
 - **CSS séparé du HTML** : une seule feuille `style.css` et des classes (`btn`, `erreurs`…),

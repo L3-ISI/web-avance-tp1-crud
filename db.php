@@ -6,6 +6,10 @@
 $env = parse_ini_file(__DIR__ . '/.env', false, INI_SCANNER_RAW)
     or exit('Fichier .env manquant : copier .env.example en .env');
 
+// Une variable d'environnement DB_NAME remplace celle du .env
+// (utilisé par tests/test_crud.sh pour travailler sur une base de test séparée)
+$env['DB_NAME'] = getenv('DB_NAME') ?: $env['DB_NAME'];
+
 $pdo = new PDO(
     "pgsql:host={$env['DB_HOST']};port={$env['DB_PORT']};dbname={$env['DB_NAME']}",
     $env['DB_USER'], $env['DB_PASSWORD'],

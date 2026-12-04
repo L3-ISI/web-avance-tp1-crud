@@ -2,35 +2,45 @@
 # Test de bout en bout du CRUD : lance le serveur PHP intégré,
 # envoie les formulaires avec curl et vérifie le résultat en base.
 #
-# Prérequis : PostgreSQL démarré (conteneur dev-postgres), table créée, .env rempli.
+# Prérequis : PostgreSQL démarré (conteneur dev-postgres), .env rempli.
 # Lancement (depuis n'importe où) : bash tests/test_crud.sh
 #
-# Le test crée des étudiants (matricules T001 à T004) puis les supprime.
-# Il refuse de tourner si la table n'est pas vide, pour ne jamais toucher à de vraies données.
+# Le test travaille sur une base SÉPARÉE (smart_university_test), créée au début
+# et supprimée à la fin : la vraie base et ses données ne sont jamais touchées.
 
 cd "$(dirname "$0")/.." || exit 1          # dossier du TP
 
-# Nom de la base et utilisateur lus dans .env (le mot de passe n'est pas utilisé :
+# Utilisateur et base lus dans .env (le mot de passe n'est pas utilisé :
 # psql tourne dans le conteneur, en connexion locale)
 lire_env() { grep -E "^$1=" .env | cut -d= -f2-; }
-DB_NAME=$(lire_env DB_NAME)
 DB_USER=$(lire_env DB_USER)
+VRAIE_BASE=$(lire_env DB_NAME)
+DB_NAME="${VRAIE_BASE}_test"                # base de test
+
+# Garde-fou : ne jamais travailler sur la vraie base
+case "$DB_NAME" in
+  *_test) [ "$DB_NAME" != "$VRAIE_BASE" ] || { echo "Base de test = vraie base : arrêt."; exit 1; } ;;
+  *) echo "Nom de base de test inattendu : $DB_NAME"; exit 1 ;;
+esac
 
 PORT=8765
 U=http://127.0.0.1:$PORT
 TMP=$(mktemp -d)                            # page.html et journal du serveur
 
-sql() { docker exec dev-postgres psql -U "$DB_USER" -d "$DB_NAME" -Atc "$1"; }
+pg()  { docker exec dev-postgres "$@"; }
+sql() { pg psql -U "$DB_USER" -d "$DB_NAME" -Atc "$1"; }
 
-n=$(sql 'SELECT count(*) FROM etudiants') || { echo "Base inaccessible : PostgreSQL est-il démarré ?"; exit 1; }
-if [ "$n" != 0 ]; then
-  echo "La table etudiants contient $n ligne(s) : test annulé pour ne pas toucher à tes données."
-  exit 1
-fi
+# Base de test neuve : supprimée si elle reste d'un test interrompu, puis recréée
+pg dropdb -U "$DB_USER" --if-exists "$DB_NAME" || { echo "PostgreSQL inaccessible : est-il démarré ?"; exit 1; }
+pg createdb -U "$DB_USER" "$DB_NAME" || exit 1
+docker exec -i dev-postgres psql -q -U "$DB_USER" -d "$DB_NAME" < schema.sql || exit 1
+echo "Base de test $DB_NAME créée (la base $VRAIE_BASE n'est pas touchée)"
 
-php -S 127.0.0.1:$PORT >"$TMP/server.log" 2>&1 &
+# DB_NAME exporté : db.php l'utilise à la place de celui du .env
+DB_NAME="$DB_NAME" php -S 127.0.0.1:$PORT >"$TMP/server.log" 2>&1 &
 SRV=$!
-trap 'kill $SRV; rm -rf "$TMP"' EXIT        # à la fin : arrêt du serveur, ménage
+# À la fin (même en cas d'erreur) : arrêt du serveur, suppression de la base de test
+trap 'kill $SRV; rm -rf "$TMP"; pg dropdb -U "$DB_USER" --if-exists "$DB_NAME"' EXIT
 sleep 1
 
 ok=0; ko=0
@@ -43,6 +53,7 @@ page() { cat "$TMP/page.html"; }
 
 echo "R — liste vide"
 check "index.php répond 200" $([ "$(code $U/index.php)" = 200 ]; echo $?)
+check "message « Aucun étudiant. »" $(curl -s $U/index.php | grep -q "Aucun étudiant\."; echo $?)
 
 echo "C — création"
 c=$(post $U/create.php --data-urlencode matricule=" T001 " -d nom=Diop -d prenom=Awa -d email=awa@test.sn -d niveau=L3)
@@ -72,6 +83,17 @@ check "matricule déjà utilisé" $(page | grep -q "Ce matricule est déjà util
 echo "XSS — affichage échappé"
 post $U/create.php -d matricule=T004 --data-urlencode 'nom=<script>alert(1)</script>' -d prenom=Z -d email=xss@test.sn -d niveau=L1 >/dev/null
 check "la liste affiche &lt;script&gt; et pas <script>" $(curl -s $U/index.php | grep -q '&lt;script&gt;' && ! curl -s $U/index.php | grep -q '<script>alert'; echo $?)
+
+echo "Recherche par nom"
+r=$(curl -s "$U/index.php?q=dio")
+check "« dio » trouve Diop mais pas Fall" $(echo "$r" | grep -q '<td>Diop</td>' && ! echo "$r" | grep -q '<td>Fall</td>'; echo $?)
+check "« DIOP » en majuscules trouve Diop (ILIKE)" $(curl -s "$U/index.php?q=DIOP" | grep -q '<td>Diop</td>'; echo $?)
+check "« zzz » -> Aucun étudiant trouvé" $(curl -s "$U/index.php?q=zzz" | grep -q "Aucun étudiant trouvé"; echo $?)
+check "« % » ne trouve personne (joker échappé)" $(curl -s "$U/index.php?q=%25" | grep -q "Aucun étudiant trouvé"; echo $?)
+check "« _ » ne trouve personne (joker échappé)" $(curl -s "$U/index.php?q=_" | grep -q "Aucun étudiant trouvé"; echo $?)
+r=$(curl -s -G "$U/index.php" --data-urlencode 'q=<b>x</b>')
+check "recherche échappée dans la page (XSS)" $(echo "$r" | grep -q '&lt;b&gt;x' && ! echo "$r" | grep -q '<b>x</b>'; echo $?)
+check "bouton Effacer présent pendant une recherche" $(curl -s "$U/index.php?q=dio" | grep -q '>Effacer</a>'; echo $?)
 
 echo "U — modification"
 check "edit.php pré-remplit les valeurs" $(curl -s "$U/edit.php?id=$A" | grep -q 'value="Diop"' && curl -s "$U/edit.php?id=$A" | grep -q 'value="L3" selected'; echo $?)
