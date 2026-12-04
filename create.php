@@ -43,43 +43,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <body>
 <h1>Nouvel étudiant</h1>
 
-<?php if ($erreurs): ?>
-    <ul style="color: red">
-        <?php foreach ($erreurs as $message): ?>
-            <li><?= htmlspecialchars($message) ?></li>
-        <?php endforeach; ?>
-    </ul>
-<?php endif; ?>
+<?php require '_form.php'; ?>
 
-<!-- Pas d'action : le formulaire est renvoyé à create.php lui-même -->
-<!-- required, maxlength, type="email" : confort pour l'utilisateur, pas une sécurité -->
-<!-- value="..." : en cas d'erreur, les valeurs saisies sont réaffichées -->
-<form method="post">
-    <label>Matricule
-        <input name="matricule" required maxlength="20"
-               value="<?= htmlspecialchars($data['matricule']) ?>">
-    </label>
-    <label>Nom
-        <input name="nom" required value="<?= htmlspecialchars($data['nom']) ?>">
-    </label>
-    <label>Prénom
-        <input name="prenom" required value="<?= htmlspecialchars($data['prenom']) ?>">
-    </label>
-    <label>Email
-        <input type="email" name="email" required
-               value="<?= htmlspecialchars($data['email']) ?>">
-    </label>
-    <label>Niveau
-        <select name="niveau">
-            <?php foreach (NIVEAUX as $n): ?>
-                <option value="<?= $n ?>" <?= $data['niveau'] === $n ? 'selected' : '' ?>>
-                    <?= $n ?>
-                </option>
-            <?php endforeach; ?>
-        </select>
-    </label>
-    <button>Enregistrer</button>
-</form>
 <a href="index.php">Retour à la liste</a>
 </body>
 </html>
