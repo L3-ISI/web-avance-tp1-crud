@@ -15,6 +15,7 @@ $etudiants = $pdo
 </head>
 <body>
 <h1>Étudiants</h1>
+<a href="create.php">Ajouter</a>
 
 <table border="1">
     <tr>
