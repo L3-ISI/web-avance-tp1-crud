@@ -1,9 +1,14 @@
 <?php
 // Connexion à PostgreSQL : le seul code partagé, inclus par chaque page avec require.
-// Mot de passe en dur : accepté en séance 1, corrigé en séance 3 (fichier de config).
+// Les identifiants sont dans .env (non commité), comme dans Laravel.
+// __DIR__ = dossier de db.php : le .env est trouvé quelle que soit la page qui inclut.
+// INI_SCANNER_RAW : les valeurs sont lues telles quelles (un ! ou un ~ dans le mot de passe reste intact).
+$env = parse_ini_file(__DIR__ . '/.env', false, INI_SCANNER_RAW)
+    or exit('Fichier .env manquant : copier .env.example en .env');
+
 $pdo = new PDO(
-    'pgsql:host=localhost;dbname=smart_university',
-    'postgres', 'secret',
+    "pgsql:host={$env['DB_HOST']};port={$env['DB_PORT']};dbname={$env['DB_NAME']}",
+    $env['DB_USER'], $env['DB_PASSWORD'],
     [
         // Une erreur SQL lève une exception au lieu d'échouer en silence
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,

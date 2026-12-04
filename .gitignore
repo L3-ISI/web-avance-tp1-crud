@@ -1,2 +1,5 @@
 # Fichiers de configuration de PhpStorm (propres à chaque machine)
 .idea/
+
+# Identifiants de la base (voir .env.example)
+.env
