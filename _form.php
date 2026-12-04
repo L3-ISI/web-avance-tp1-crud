@@ -13,7 +13,7 @@ if (!isset($data, $erreurs)) { // ouvert directement dans le navigateur
 }
 ?>
 <?php if ($erreurs): ?>
-    <ul style="color: red">
+    <ul class="erreurs">
         <?php foreach ($erreurs as $message): ?>
             <li><?= htmlspecialchars($message) ?></li>
         <?php endforeach; ?>
@@ -24,7 +24,7 @@ if (!isset($data, $erreurs)) { // ouvert directement dans le navigateur
      (create.php, ou edit.php?id=... qui garde l'id dans l'URL) -->
 <!-- required, maxlength, type="email" : confort pour l'utilisateur, pas une sécurité -->
 <!-- value="..." : valeurs actuelles, ou valeurs saisies en cas d'erreur -->
-<form method="post">
+<form method="post" class="etudiant">
     <label>Matricule
         <input name="matricule" required maxlength="20"
                value="<?= htmlspecialchars($data['matricule']) ?>">

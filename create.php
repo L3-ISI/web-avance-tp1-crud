@@ -39,6 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <title>Nouvel étudiant</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <h1>Nouvel étudiant</h1>

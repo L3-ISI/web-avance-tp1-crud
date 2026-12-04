@@ -1,0 +1,78 @@
+/* Feuille de style unique, liée par toutes les pages */
+
+body {
+    font-family: system-ui, sans-serif;
+    max-width: 900px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+    color: #222;
+    background: #f6f7f9;
+}
+
+h1 { margin-bottom: 1rem; }
+
+a { color: #1d4ed8; }
+
+/* ---------- Tableau de la liste ---------- */
+table {
+    width: 100%;
+    border-collapse: collapse;   /* remplace border="1" */
+    background: #fff;
+    margin-top: 1rem;
+}
+th, td {
+    padding: .6rem .8rem;
+    border-bottom: 1px solid #e3e5e8;
+    text-align: left;
+}
+th { background: #1e293b; color: #fff; }
+tr:hover td { background: #f1f5f9; }
+
+/* ---------- Boutons ---------- */
+.btn, button {
+    display: inline-block;
+    padding: .4rem .9rem;
+    border: none;
+    border-radius: 4px;
+    background: #1d4ed8;
+    color: #fff;
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+.btn:hover, button:hover { background: #1e40af; }
+.btn-danger { background: #dc2626; }
+.btn-danger:hover { background: #b91c1c; }
+
+/* Formulaire de suppression dans la cellule Actions, sur la même ligne */
+.inline { display: inline; }
+
+/* ---------- Formulaire étudiant ---------- */
+form.etudiant {
+    display: grid;
+    gap: .8rem;
+    max-width: 420px;
+    padding: 1.2rem;
+    background: #fff;
+    border-radius: 6px;
+}
+form.etudiant label {
+    display: grid;               /* libellé au-dessus du champ */
+    gap: .3rem;
+    font-weight: 600;
+}
+form.etudiant input, form.etudiant select {
+    padding: .45rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    font: inherit;
+}
+
+/* ---------- Messages d'erreur ---------- */
+.erreurs {
+    color: #b91c1c;
+    background: #fee2e2;
+    border-left: 4px solid #dc2626;
+    padding: .8rem 1rem .8rem 2rem;
+    max-width: 420px;
+}
