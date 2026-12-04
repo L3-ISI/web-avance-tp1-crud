@@ -64,6 +64,7 @@ Il refuse de tourner si la table `etudiants` n'est pas vide, pour ne jamais touc
 | `edit.php` | **U** : modification d'un étudiant |
 | `delete.php` | **D** : suppression (POST uniquement) |
 | `_form.php` | Formulaire partagé par `create.php` et `edit.php` |
+| `style.css` | Feuille de style commune, liée par toutes les pages |
 | `tests/test_crud.sh` | Test de bout en bout |
 
 ## Notions mises en œuvre
@@ -77,3 +78,5 @@ Il refuse de tourner si la table `etudiants` n'est pas vide, pour ne jamais touc
   de PostgreSQL (code d'erreur `23505`).
 - **Suppression en POST** : une simple URL en GET ne doit jamais pouvoir supprimer une donnée.
 - **Configuration hors du code** : identifiants dans `.env`, non commité.
+- **CSS séparé du HTML** : une seule feuille `style.css` et des classes (`btn`, `erreurs`…),
+  aucun style écrit dans les balises.
