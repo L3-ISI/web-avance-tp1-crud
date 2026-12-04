@@ -24,6 +24,7 @@ $etudiants = $pdo
         <th>Prénom</th>
         <th>Email</th>
         <th>Niveau</th>
+        <th>Actions</th>
     </tr>
     <!-- Syntaxe alternative foreach: ... endforeach, plus lisible dans le HTML -->
     <?php foreach ($etudiants as $e): ?>
@@ -34,6 +35,7 @@ $etudiants = $pdo
             <td><?= htmlspecialchars($e['prenom']) ?></td>
             <td><?= htmlspecialchars($e['email']) ?></td>
             <td><?= htmlspecialchars($e['niveau']) ?></td>
+            <td><a href="edit.php?id=<?= $e['id'] ?>">Modifier</a></td>
         </tr>
     <?php endforeach; ?>
 </table>
