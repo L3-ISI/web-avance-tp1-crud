@@ -35,7 +35,15 @@ $etudiants = $pdo
             <td><?= htmlspecialchars($e['prenom']) ?></td>
             <td><?= htmlspecialchars($e['email']) ?></td>
             <td><?= htmlspecialchars($e['niveau']) ?></td>
-            <td><a href="edit.php?id=<?= $e['id'] ?>">Modifier</a></td>
+            <td>
+                <a href="edit.php?id=<?= $e['id'] ?>">Modifier</a>
+                <!-- formulaire POST : l'id part dans un champ caché -->
+                <form method="post" action="delete.php" style="display:inline"
+                      onsubmit="return confirm('Supprimer cet étudiant ?')">
+                    <input type="hidden" name="id" value="<?= $e['id'] ?>">
+                    <button>Supprimer</button>
+                </form>
+            </td>
         </tr>
     <?php endforeach; ?>
 </table>
